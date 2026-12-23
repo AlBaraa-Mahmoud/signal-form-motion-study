@@ -1,17 +1,123 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Signal / Form — Motion Study</title>
-<style>body{margin:0;background:#0a100f;color:#f1f0df;font:15px Arial;padding:32px;box-sizing:border-box}main{max-width:1280px;margin:auto}header,footer{display:flex;justify-content:space-between;gap:20px;align-items:center}h1{font-size:20px}canvas{width:100%;height:auto;display:block;border:1px solid #293b35;margin:24px 0}button{background:#d8ff62;border:0;padding:12px 20px;cursor:pointer}input{flex:1;accent-color:#d8ff62}small{color:#8daba0} @media(prefers-reduced-motion:reduce){canvas{scroll-behavior:auto}}</style>
-<main><header><h1>SIGNAL / FORM</h1><small>Original AI-assisted Canvas motion study · 12 seconds</small></header>
-<canvas aria-label="Three-scene animation: kinetic typography, an oscillating orbital field, and seven data bars"></canvas>
-<footer><button id="play">Play</button><input aria-label="Animation frame" id="seek" type="range" min="0" value="0"><output id="time"></output></footer><p><small>Pause or scrub to inspect timing. Edit src/config.js to change typography, colors, data and scene timing. No audio.</small></p></main>
-<script type="module">
-import {config as c} from './src/config.js';import {draw,validate} from './src/motion.js';
-validate(c);const canvas=document.querySelector('canvas');canvas.width=c.width;canvas.height=c.height;
-const ctx=canvas.getContext('2d'),seek=document.querySelector('#seek'),play=document.querySelector('#play'),out=document.querySelector('#time');
-seek.max=c.duration*c.fps-1;let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,base=performance.now(),start=0;
-function paint(f){draw(ctx,f,c);seek.value=f;out.textContent=`${(f/c.fps).toFixed(2)}s`;}
-function label(){play.textContent=running?'Pause':'Play';}label();
-play.onclick=()=>{start=+seek.value;base=performance.now();running=!running;label();};
-seek.oninput=()=>{running=false;label();paint(+seek.value);};
-function tick(now){if(running)paint((start+Math.floor((now-base)*c.fps/1000))%(+seek.max+1));requestAnimationFrame(tick);}paint(0);requestAnimationFrame(tick);
-</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Signal / Form · Motion study by Albaraa Mahmoud</title>
+  <meta name="description" content="A 12-second code-driven motion study: kinetic type, an oscillating orbital field and a data-led resolve, drawn frame by frame in the browser.">
+  <meta name="theme-color" content="#0e1615">
+  <meta property="og:title" content="Signal / Form · Motion study">
+  <meta property="og:description" content="Kinetic type, an orbital field and a data-led resolve, computed frame by frame.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="renders/signal-form-landscape-poster.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1615'/%3E%3Cpath d='M7 20c3-9 6 9 9 0s6-9 9 0' fill='none' stroke='%23d8ff62' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/SpaceGrotesk-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/JetBrainsMono-Medium.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#player">Skip to the player</a>
+
+  <header class="top wrap">
+    <a class="brand" href="./">Signal <span>/</span> Form</a>
+    <nav aria-label="Links">
+      <a href="https://github.com/AlBaraa-Mahmoud/signal-form-motion-study">Source</a>
+      <a class="hide-sm" href="https://albaraa-mahmoud.com">Albaraa Mahmoud</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro wrap">
+      <p class="eyebrow">Motion study 001 · 12 seconds · code-driven</p>
+      <h1>Signal <span class="slash">/</span> Form</h1>
+      <p class="lede">Kinetic type, an oscillating orbital field and a data-led resolve. Every frame is computed from timing rules, so this player and the MP4 export draw exactly the same picture.</p>
+    </section>
+
+    <section id="player" class="player wrap" aria-label="Animation player">
+      <div class="stage paused" id="stage" data-format="landscape">
+        <canvas id="canvas" role="img" aria-label="Three-scene animation: the words Signal and Form rise into place beside a pulsing waveform, an orbital line field forms and turns, then seven bars grow with counting numbers."></canvas>
+        <button class="overlay" id="overlay" type="button" aria-label="Play" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>
+        </button>
+      </div>
+
+      <div class="controls">
+        <button class="btn primary" id="play" type="button" aria-label="Play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>
+        </button>
+        <div class="scrub">
+          <input id="seek" type="range" min="0" value="0" step="1" aria-label="Position in the animation">
+          <div class="markers" id="markers"></div>
+        </div>
+        <output id="time" for="seek">00:00</output>
+      </div>
+
+      <div class="options">
+        <fieldset class="seg" id="format">
+          <legend>Format</legend>
+          <label><input type="radio" name="format" value="landscape" checked><span>16:9</span></label>
+          <label><input type="radio" name="format" value="portrait"><span>9:16</span></label>
+        </fieldset>
+        <fieldset class="swatches" id="palette">
+          <legend>Palette</legend>
+        </fieldset>
+        <button class="btn" id="still" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Save frame
+        </button>
+      </div>
+
+      <p class="hint"><kbd>Space</kbd> play or pause · <kbd>←</kbd> <kbd>→</kbd> one frame · <kbd>Shift</kbd> one second</p>
+      <p class="note" id="reduced" hidden>Your device asks for reduced motion, so the study starts paused. Press play whenever you want to watch it.</p>
+      <p class="sr-only" id="live" aria-live="polite"></p>
+    </section>
+
+    <section class="scenes wrap" aria-labelledby="scenes-title">
+      <h2 id="scenes-title">Three scenes</h2>
+      <ol class="cards">
+        <li>
+          <span class="time">00:00 – 04:00</span>
+          <h3>Receive</h3>
+          <p>Letters rise one by one through a mask on a fast-in, slow-out curve, while a waveform made of two summed sines opens from its centre.</p>
+        </li>
+        <li>
+          <span class="time">04:00 – 08:00</span>
+          <h3>Transform</h3>
+          <p>A shutter wipe hands over to fifteen orbital contours. Phase, frequency and amplitude shape the field as a tracer runs along it.</p>
+        </li>
+        <li>
+          <span class="time">08:00 – 12:00</span>
+          <h3>Resolve</h3>
+          <p>Bars grow in a tight stagger with counters that land on their values. A final wipe clears the stage, so the loop has no seam.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="build wrap" aria-labelledby="build-title">
+      <div>
+        <h2 id="build-title">How it's built</h2>
+        <div class="downloads">
+          <a class="btn" href="renders/signal-form-landscape.mp4" download>MP4 · 16:9</a>
+          <a class="btn" href="renders/signal-form-portrait.mp4" download>MP4 · 9:16</a>
+        </div>
+      </div>
+      <ul>
+        <li><strong>One pure frame function.</strong> Each frame is drawn from its number alone, with no clock or random state, so you can jump to any frame and get the same picture.</li>
+        <li><strong>Same code for the export.</strong> Node renders every frame with the same function and pipes it to FFmpeg as H.264, in 1920 × 1080 and 1080 × 1920.</li>
+        <li><strong>Two layouts, not a crop.</strong> The 9:16 version is designed for phones, with its own type sizes and a bottom-to-top wipe.</li>
+        <li><strong>Settled type.</strong> Moving text locks to its rest position once less than half a pixel of travel remains, which removes the shimmer at the end of an ease.</li>
+        <li><strong>Checked.</strong> Automated tests cover random access, scene changes, data response, the seamless loop and still type.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Signal / Form · Albaraa Mahmoud</span>
+      <span>Type: Space Grotesk and JetBrains Mono (SIL Open Font License)</span>
+    </div>
+  </footer>
+
+  <script type="module" src="src/player.js"></script>
+</body>
+</html>

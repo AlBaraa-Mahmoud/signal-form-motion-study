@@ -1,75 +1,71 @@
-# SIGNAL / FORM
+# Signal / Form
 
-An original, **AI-assisted** code-driven motion design study: kinetic type → an oscillating orbital field → a data-led resolution. 
+A 12-second, code-driven motion study by **Albaraa Mahmoud**: kinetic type, an oscillating orbital field and a data-led resolve. It plays live in the browser and exports to MP4 from the same code.
 
-![Opening frame](renders/poster.png)
+**[Open the live player](https://albaraa-mahmoud.github.io/signal-form-motion-study/)** · [MP4 16:9](renders/signal-form-landscape.mp4) · [MP4 9:16](renders/signal-form-portrait.mp4)
 
-**[Watch the sample MP4](renders/sample.mp4)** · 12 seconds · 1280 × 720 · 30 fps · H.264 · silent
+| 16:9 | 9:16 |
+| --- | --- |
+| ![Landscape frame](renders/signal-form-landscape-poster.png) | <img src="renders/signal-form-portrait-poster.png" alt="Portrait frame" width="240"> |
 
-## Run the interactive preview
+## The piece
 
-Requirements: Node.js 20+, npm, Python 3 for the simple preview server, and FFmpeg/ffprobe on PATH for export/inspection. Install FFmpeg from its official distribution or your OS package manager.
+| Time | Scene | Motion |
+| --- | --- | --- |
+| 0–4s | Receive | Title letters rise through a mask one by one on `cubic-bezier(0.16, 1, 0.3, 1)`. A waveform of two summed sines opens from its centre. |
+| 4–8s | Transform | A fixed-width accent shutter wipes to fifteen orbital contours driven by phase, frequency and amplitude, with a tracer running along the field. |
+| 8–12s | Resolve | Bars grow in a tight stagger with counters that land on their values. The peak value takes the accent. A last wipe clears the stage so the loop is seamless. |
+
+Both formats are laid out on their own, not cropped: 16:9 wipes left to right, 9:16 wipes bottom to top with larger type for phones. Three palettes are included: Evergreen, Ember and Paper.
+
+## The player
+
+- Play, pause and scrub, with scene markers you can jump to.
+- Switch between 16:9 and 9:16 and between palettes. The page theme follows the palette, and the choice is kept in the URL (for example `?format=portrait&palette=ember`).
+- Save the current frame as a full-size PNG (1920 × 1080 or 1080 × 1920).
+- Keyboard: <kbd>Space</kbd> play or pause, <kbd>←</kbd> <kbd>→</kbd> one frame, <kbd>Shift</kbd> + arrow one second, <kbd>Home</kbd> back to the start.
+- Sharp on high-density screens, paused when the tab is hidden or the player is off screen.
+- With reduced motion turned on, the study starts paused on a still frame and only plays when asked.
+
+## How it works
+
+`draw(ctx, frame, config)` in [`src/motion.js`](src/motion.js) draws one frame from its number alone. There is no clock, random state or DOM inside it, so any frame can be sampled in any order and comes out the same. The browser player and the exporter both call it.
+
+- [`src/config.js`](src/config.js): copy, data, timings, palettes and output sizes.
+- [`src/easing.js`](src/easing.js): cubic-bezier solver, named curves and `settle()`, which locks moving text to its rest position once less than half an output pixel of travel remains. That removes the shimmer at the tail of an ease without stepping the motion on the way in.
+- [`src/player.js`](src/player.js): the web player.
+- [`scripts/render.mjs`](scripts/render.mjs): MP4 export.
+- [`scripts/check.mjs`](scripts/check.mjs): automated checks.
+- [`fonts/`](fonts): Space Grotesk and JetBrains Mono under the SIL Open Font License, bundled so the browser and the export use the same type.
+
+## Run it
+
+Requires Node.js 20+, Python 3 for the preview server, and FFmpeg on your PATH for export.
 
 ```sh
 npm install
-npm run preview
+npm run preview          # http://localhost:8080
+npm test                 # 14 checks
+npm run render           # both formats into renders/
+node scripts/render.mjs --format portrait --palette ember
 ```
 
-Open http://localhost:8080. Preview uses native HTML5 Canvas with no browser dependencies. Pause/play and the frame slider support inspection; reduced-motion preferences start the preview paused. Serve over HTTP rather than opening index.html as a file (ES modules).
+The exporter renders each frame with `@napi-rs/canvas`, streams PNGs to FFmpeg with backpressure, and encodes H.264 (CRF 18, yuv420p, fast start). Each format is exactly 360 frames at 30 fps. A full custom config can be passed with `--config path/to/config.json`.
 
-## Export a video
+## Edit it
 
-```sh
-npm test
-npm run render
-ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=codec_name,width,height,pix_fmt,r_frame_rate,nb_read_frames,duration -of json renders/sample.mp4
-```
+Change `src/config.js`:
 
-Export samples `draw(context, frame, config)` at exact integer frames using @napi-rs/canvas, pipes lossless PNG frames to FFmpeg, and encodes H.264 with CRF 18, yuv420p and fast-start metadata. The 12-second default produces exactly 360 frames. No screen capture, real-time recording or external media is involved. Output overwrites `renders/sample.mp4`, `poster.png` and `render-config.json`.
+- `title`, `subtitle`: two short title lines and a subtitle. Long titles scale down to fit.
+- `data`: 3 to 10 values from 0 to 100. They drive the bar heights, counters and which bar is highlighted.
+- `timings`: scene boundaries in seconds, at least 2.5 seconds per scene.
+- `palettes`: add your own with `background`, `ink`, `muted`, `accent` and `grid`.
+- `formats`: output sizes. Any even 16:9 or 9:16 size works.
 
-Equivalent encoding stage:
+## Checks
 
-```sh
-ffmpeg -f image2pipe -framerate 30 -vcodec png -i pipe:0 -an -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart renders/sample.mp4
-```
+`npm test` renders both formats and checks that random access is repeatable, the three scenes differ, data changes the chart, every boundary frame renders, the last frame meets frame 0, settled headings are pixel-identical from frame to frame, every palette renders, and bad configs are rejected.
 
-The renderer streams frames with backpressure instead of saving a full image sequence. A custom full JSON configuration may be passed with `node scripts/render.mjs path/to/config.json`.
+## Credits
 
-## Art direction and control
-
-| Time | Scene | Motion decision |
-| --- | --- | --- |
-| 0–4s | Receive | Masked, staggered type reveal with cubic-Bezier ease-out (0.16, 1, 0.30, 1); phase-driven signal bars |
-| 4–8s | Transform | Fifteen orbital contours driven by phase, frequency and amplitude; eased rotation |
-| 8–12s | Resolve | Staggered bar growth and synchronized numeric counters from seven synthetic values |
-
-The dark evergreen field, warm off-white typography and acid-lime accents create a restrained editorial system. Sans-serif typography is used throughout. Chart values and index labels are centered on their bars. Staggered masked text reveals and fast-to-slow Bezier curves shape the entrances; smoothstep fades soften scene boundaries. A persistent grid, scene labels, progress line and frame counter connect the sequence. Short fades isolate the three visual statements. The fixed design space uses 64-unit side margins; export resolution scales this space proportionally.
-
-Edit `src/config.js`:
-
-- `title`, `subtitle`: opening copy. Title scales horizontally to its allocated width; keep copy short to preserve typography.
-- `font`, `labelFont`: local system font families. Install the same fonts on each machine for consistent metrics.
-- `colors`: background, ink, muted, accent and grid colors.
-- `data`: finite values from 0 to 100; drives final bar heights and number counters. Seven values are the designed layout; more values can crowd labels.
-- `fps`, `duration`, `timings`: scene boundaries and frame sampling. Boundaries must ascend, leave more than one second per scene and end at duration. Copy edits may need layout adjustments.
-- `width`, `height`: even export dimensions. Use a 16:9 ratio to preserve proportions; 1920 × 1080 works without layout changes.
-
-## Files
-
-`src/motion.js` is the shared, DOM-independent renderer. `src/config.js` is the editable creative configuration. `index.html` provides browser playback. `scripts/render.mjs` produces the MP4. `scripts/check.mjs` checks deterministic seeking, distinct scenes, data response, boundary rendering and configuration errors. `renders/render-config.json` records the sample's settings.
-
-## Verified sample and limits
-
-The included sample was rendered locally using Node, @napi-rs/canvas 0.1.100 and FFmpeg. ffprobe reported H.264, 1280 × 720, yuv420p, 30/1 fps, 12.000 seconds and 360 decoded frames. Three representative rendered frames were visually inspected. The automated checks passed.
-
-Repeatable **motion state** means the same frame has the same geometry and data state regardless of seek order. Binary-identical output across operating systems, font versions, Canvas implementations or FFmpeg builds is not promised. Browser text antialiasing may differ from the Skia-based video renderer. This is a silent study with no audio-reactive claims, tracking, 3D engine, After Effects project or client-work claims.
-
-## Authorship and application use
-
-This project uses AI assistance on the code (Codex). Before submitting it as personal work, review the source, make your own changes, run the preview and export, and understand the frame sampling, easing, orbital equations and FFmpeg pipeline. Describe the contributions you actually completed accurately.
-
-## Public repository
-
-https://github.com/AlBaraa-Mahmoud/signal-form-motion-study
-
-No third-party footage, images, audio or bundled fonts are included. Font availability and package licenses remain those of their respective providers.
+Design and direction by Albaraa Mahmoud, built with AI assistance on the code. Fonts: [Space Grotesk](https://github.com/floriankarsten/space-grotesk) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), SIL Open Font License 1.1.

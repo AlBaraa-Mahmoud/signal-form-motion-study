@@ -1,10 +1,20 @@
 {
   "name": "signal-form-motion-study",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "AI-assisted deterministic Canvas motion design study with FFmpeg export",
-  "scripts": {"render": "node scripts/render.mjs", "test": "node scripts/check.mjs", "preview": "python3 -m http.server 8080"},
-  "dependencies": {"@napi-rs/canvas": "0.1.100"},
-  "engines": {"node": ">=20"}
+  "description": "A deterministic, code-driven motion study rendered in the browser and exported to MP4 with FFmpeg",
+  "scripts": {
+    "preview": "python3 -m http.server 8080",
+    "test": "node scripts/check.mjs",
+    "render": "node scripts/render.mjs",
+    "render:landscape": "node scripts/render.mjs --format landscape",
+    "render:portrait": "node scripts/render.mjs --format portrait"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }

@@ -1,0 +1,39 @@
+{
+  "format": "landscape",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 12,
+  "palette": "evergreen",
+  "colors": {
+    "name": "Evergreen",
+    "background": "#0e1615",
+    "ink": "#f1f0df",
+    "muted": "#8ea89f",
+    "accent": "#d8ff62",
+    "grid": "#1f2d2a"
+  },
+  "fonts": {
+    "display": "Space Grotesk",
+    "mono": "JetBrains Mono"
+  },
+  "title": [
+    "SIGNAL",
+    "FORM"
+  ],
+  "subtitle": "A study in controlled motion",
+  "data": [
+    38,
+    67,
+    51,
+    92,
+    73,
+    58,
+    84
+  ],
+  "timings": {
+    "introEnd": 4,
+    "orbitEnd": 8,
+    "end": 12
+  }
+}
